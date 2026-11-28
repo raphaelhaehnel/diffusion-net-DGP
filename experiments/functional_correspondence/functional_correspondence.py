@@ -212,13 +212,25 @@ if __name__ == "__main__":
 
         return mean_loss, mean_geodesic_error
 
+    # One log per table column of the paper, e.g. functional_correspondence-xyz-faust_on_scape.log.
+    # When evaluating, --train_dataset is ignored, so the training set is read from the model file name
+    # (the pretrained models are faust_xyz.pth etc.)
+    if train:
+        trained_on = args.train_dataset
+    else:
+        prefix = os.path.basename(args.load_model).split("_")[0].lower()
+        trained_on = prefix if prefix in ("faust", "scape") else "unknown"
+    epoch_log = diffusion_net.utils.EpochLog("functional_correspondence", input_features,
+                                             variant="{}_on_{}".format(trained_on, args.test_dataset))
+
     if train:
         print("Training...")
 
         for epoch in range(n_epoch):
             train_loss = train_epoch(epoch)
             test_loss, test_geodesic_error = test(with_geodesic_error=True)
-            print("Epoch {} - Train overall: {:.5e}  Test overall: {:.5e}  Test geodesic error: {:.5e}".format(epoch, train_loss, test_loss, test_geodesic_error))
+            # geodesic error as in the paper: mean over vertices and pairs, normalized by sqrt(area), x100
+            epoch_log.write("Epoch {} - Train loss: {:.5e}  Test loss: {:.5e}  Test geodesic error (x100): {:.2f}".format(epoch, train_loss, test_loss, 100*test_geodesic_error))
 
             print(" ==> saving last model to " + model_save_path)
             os.makedirs(os.path.dirname(model_save_path), exist_ok=True)
@@ -227,4 +239,4 @@ if __name__ == "__main__":
 
     # Test
     mean_loss, mean_geodesic_error = test(with_geodesic_error=True)
-    print("Overall test accuracy: {:.5e}  geodesic error: {:.5e}".format(mean_loss, mean_geodesic_error))
+    epoch_log.write("Overall test loss: {:.5e}  geodesic error (x100): {:.2f}".format(mean_loss, 100*mean_geodesic_error))

@@ -210,17 +210,19 @@ def test(collect=None):
     return test_acc
 
 
+epoch_log = diffusion_net.utils.EpochLog("classification_shrec11", input_features, variant=args.dataset_type)
+
 print("Training...")
 
 for epoch in range(n_epoch):
     train_acc = train_epoch(epoch)
     test_acc = test()
-    print("Epoch {} - Train overall: {:06.3f}%  Test overall: {:06.3f}%".format(epoch, 100*train_acc, 100*test_acc))
+    epoch_log.write("Epoch {} - Train overall: {:06.3f}%  Test overall: {:06.3f}%".format(epoch, 100*train_acc, 100*test_acc))
 
 # Test
 vis_results = [] if args.visualize else None
 test_acc = test(collect=vis_results)
-print("Overall test accuracy: {:06.3f}%".format(100*test_acc))
+epoch_log.write("Overall test accuracy: {:06.3f}%".format(100*test_acc))
 
 
 # Visualize predictions

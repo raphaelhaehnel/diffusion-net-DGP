@@ -117,3 +117,29 @@ def random_rotation_matrix(randgen=None):
 def ensure_dir_exists(d):
     if not os.path.exists(d):
         os.makedirs(d)
+
+
+# == Logging
+
+# Default location of the per-epoch log files: experiments/results/epoch_logs/<name>.log
+EPOCH_LOGS_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "experiments", "results", "epoch_logs"))
+
+class EpochLog:
+    """
+    A plain text log of the per-epoch metrics, at experiments/results/epoch_logs/<experiment>-<features>[-<variant>].log,
+    e.g. classification_shrec11-xyz-original.log. Each run appends a header (time and command line) and then its lines,
+    so repeated runs with the same name stay in one file. write() also prints the line.
+    """
+
+    def __init__(self, experiment, input_features, variant=None, log_dir=None):
+        parts = [experiment, input_features] + ([variant] if variant else [])
+        self.path = os.path.join(log_dir or EPOCH_LOGS_DIR, "-".join(parts) + ".log")
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        with open(self.path, 'a') as f:
+            f.write("\n=== {}  python {}\n".format(time.strftime("%Y-%m-%d %H:%M:%S"), " ".join(sys.argv)))
+        print(" ==> logging epochs to " + self.path)
+
+    def write(self, line):
+        print(line)
+        with open(self.path, 'a') as f:
+            f.write(line + "\n")
