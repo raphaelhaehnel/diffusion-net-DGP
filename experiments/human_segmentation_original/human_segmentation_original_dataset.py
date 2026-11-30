@@ -117,7 +117,7 @@ class HumanSegOrigDataset(Dataset):
             print("loading mesh " + str(mesh_files[iFile]))
 
             verts, faces = pp3d.read_mesh(mesh_files[iFile])
-            labels = np.loadtxt(label_files[iFile]).astype(int)-1
+            labels = np.loadtxt(label_files[iFile]).astype(np.int64)-1
 
             # to torch
             verts = torch.tensor(np.ascontiguousarray(verts)).float()

@@ -118,7 +118,7 @@ def train_epoch(epoch):
         evecs = evecs.to(device)
         gradX = gradX.to(device)
         gradY = gradY.to(device)
-        labels = labels.to(device)
+        labels = labels.to(device).long()
         
         # Randomly rotate positions
         if augment_random_rotate:
@@ -177,7 +177,7 @@ def test(collect=None):
             evecs = evecs.to(device)
             gradX = gradX.to(device)
             gradY = gradY.to(device)
-            labels = labels.to(device)
+            labels = labels.to(device).long()
             
             # Construct features
             if input_features == 'xyz':
