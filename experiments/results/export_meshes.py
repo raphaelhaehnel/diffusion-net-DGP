@@ -7,7 +7,7 @@ and writes one JSON file per task, holding each mesh as gzip + base64 binary:
 
 Usage (from experiments/results):
     python export_meshes.py human   OUT_DIR
-    python export_meshes.py rna     OUT_DIR [--n 12]
+    python export_meshes.py rna     OUT_DIR [--n 12] [--nodrop]   (--nodrop: models trained with --no_dropout)
     python export_meshes.py shrec11 OUT_DIR   (needs the models and *_test_predictions.json
                                                saved by classification_shrec11.py)
 """
@@ -27,6 +27,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("task", choices=["human", "rna", "shrec11"])
 parser.add_argument("out_dir")
 parser.add_argument("--n", type=int, default=12, help="RNA: how many test meshes to export (spread over accuracy)")
+parser.add_argument("--nodrop", action="store_true", help="RNA: use the models trained with --no_dropout (*_nodrop_4x128.pth)")
 parser.add_argument("--variant", default="simplified", help="SHREC11 dataset type")
 args = parser.parse_args()
 device = torch.device("cuda:0")
@@ -84,7 +85,8 @@ def export_seg(task):
         base = os.path.join(EXP, "rna_mesh_segmentation")
         root = os.path.join(base, "data/RNA-Surface-Segmentation-Dataset")
         ds = DS(root, train=False, k_eig=128, use_cache=True, op_cache_dir=os.path.join(base, "data", "op_cache"))
-        n_class, at, with_faces, model_name = 260, "vertices", False, "rna_mesh_seg_{}_4x128.pth"
+        n_class, at, with_faces = 260, "vertices", False
+        model_name = "rna_mesh_seg_{}_nodrop_4x128.pth" if args.nodrop else "rna_mesh_seg_{}_4x128.pth"
         names = [l.strip()[:-4] for l in open(os.path.join(root, "test.txt"))]
 
     preds = {}
