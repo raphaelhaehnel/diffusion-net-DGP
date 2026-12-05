@@ -220,9 +220,20 @@ for epoch in range(n_epoch):
     epoch_log.write("Epoch {} - Train overall: {:06.3f}%  Test overall: {:06.3f}%".format(epoch, 100*train_acc, 100*test_acc))
 
 # Test
-vis_results = [] if args.visualize else None
+vis_results = []
 test_acc = test(collect=vis_results)
 epoch_log.write("Overall test accuracy: {:06.3f}%".format(100*test_acc))
+
+# Save the model and this run's test split with its predictions (the split is random, so it is needed to reproduce them)
+model_save_path = os.path.join(base_path, "data/saved_models/shrec11_{}_{}_4x64.pth".format(args.dataset_type, input_features))
+print(" ==> saving last model to " + model_save_path)
+os.makedirs(os.path.dirname(model_save_path), exist_ok=True)
+torch.save(model.state_dict(), model_save_path)
+import json
+with open(model_save_path[:-4] + "_test_predictions.json", "w") as f:
+    json.dump({"class_names": list(test_dataset.class_names), "test_accuracy": test_acc,
+               "entries": [{"path": os.path.relpath(p, base_path), "label": int(label), "pred": int(pred)}
+                           for p, (_, _, pred, label) in zip(test_dataset.paths_list, vis_results)]}, f, indent=1)
 
 
 # Visualize predictions

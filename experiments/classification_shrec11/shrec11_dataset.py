@@ -37,6 +37,7 @@ class Shrec11MeshDataset_Original(Dataset):
         self.verts_list = []
         self.faces_list = []
         self.labels_list = []
+        self.paths_list = []  # mesh file per entry, in dataset order
 
         raw_path = os.path.join(self.root_dir, 'raw')
 
@@ -79,6 +80,7 @@ class Shrec11MeshDataset_Original(Dataset):
                     self.verts_list.append(verts)
                     self.faces_list.append(faces)
                     self.labels_list.append(i_class)
+                    self.paths_list.append(path)
                     self.entries[class_name].add(name)
 
                     added += 1
@@ -121,6 +123,7 @@ class Shrec11MeshDataset_Simplified(Dataset):
         self.verts_list = []
         self.faces_list = []
         self.labels_list = []
+        self.paths_list = []  # mesh file per entry, in dataset order
 
         raw_path = os.path.join(self.root_dir, 'raw', "shrec_16")
 
@@ -156,6 +159,7 @@ class Shrec11MeshDataset_Simplified(Dataset):
                 self.verts_list.append(verts)
                 self.faces_list.append(faces)
                 self.labels_list.append(class_idx)
+                self.paths_list.append(path)
                 self.entries[class_name].add(path)
 
                 added += 1
