@@ -17,6 +17,7 @@ from rna_mesh_dataset import RNAMeshDataset
 parser = argparse.ArgumentParser()
 parser.add_argument("--evaluate", action="store_true", help="evaluate using the pretrained model")
 parser.add_argument("--input_features", type=str, help="what features to use as input ('xyz' or 'hks') default: hks", default = 'xyz')
+parser.add_argument("--no_dropout", action="store_true", help="disable dropout in the MLPs (with dropout, the xyz model collapses to ~31% in eval mode)")
 parser.add_argument("--visualize", action="store_true", help="show test set predictions in polyscope after the final evaluation")
 args = parser.parse_args()
 
@@ -39,14 +40,17 @@ lr = 1e-3
 decay_every = 50
 decay_rate = 0.5
 augment_random_rotate = (input_features == 'xyz')
+use_dropout = not args.no_dropout
+variant = None if use_dropout else "nodrop"
+model_tag = input_features if use_dropout else input_features + "_nodrop"
 
 
 
 # Important paths
 base_path = os.path.dirname(__file__)
 op_cache_dir = os.path.join(base_path, "data", "op_cache")
-pretrain_path = os.path.join(base_path, "pretrained_models/rna_mesh_seg_{}_4x128.pth".format(input_features))
-model_save_path = os.path.join(base_path, "data/saved_models/rna_mesh_seg_{}_4x128.pth".format(input_features))
+pretrain_path = os.path.join(base_path, "pretrained_models/rna_mesh_seg_{}_4x128.pth".format(model_tag))
+model_save_path = os.path.join(base_path, "data/saved_models/rna_mesh_seg_{}_4x128.pth".format(model_tag))
 dataset_path = os.path.join(base_path, "data/RNA-Surface-Segmentation-Dataset")
 
 
@@ -73,7 +77,7 @@ model = diffusion_net.layers.DiffusionNet(C_in=C_in,
                                           N_block=4, 
                                           last_activation=lambda x : torch.nn.functional.log_softmax(x,dim=-1),
                                           outputs_at='vertices', 
-                                          dropout=True)
+                                          dropout=use_dropout)
 
 
 model = model.to(device)
@@ -200,7 +204,7 @@ def test(collect=None):
     return test_acc 
 
 
-epoch_log = diffusion_net.utils.EpochLog("rna_mesh_segmentation", input_features)
+epoch_log = diffusion_net.utils.EpochLog("rna_mesh_segmentation", input_features, variant)
 
 if train:
     print("Training...")
