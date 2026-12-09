@@ -55,3 +55,7 @@ pyrightconfig.json
 *.exe
 *.out
 *.app
+/presentation
+
+*.log
+~$*
